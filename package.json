@@ -2,14 +2,15 @@
   "name": "event-array",
   "version": "3.0.2",
   "description": "An array that emits events",
-  "main": "./dist/src/index.js",
-  "exports": {
-    "import": "./dist/esm-wrapper.mjs",
-    "require": "./dist/src/index.js"
-  },
-  "types": "./dist/src/index.d.ts",
+  "main": "./dist/index.js",
+  "exports": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "src"
+  ],
   "scripts": {
-    "build": "tsc && gen-esm-wrapper . dist/esm-wrapper.mjs",
+    "build": "tsc",
     "test": "node --run build && node --test 'test/*.spec.mts'",
     "prepack": "node --run build"
   },
@@ -18,7 +19,6 @@
   "license": "MIT",
   "devDependencies": {
     "@types/node": "^17.0.7",
-    "gen-esm-wrapper": "^1.1.3",
     "typescript": "^4.5.4"
   }
 }
