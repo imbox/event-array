@@ -1,97 +1,56 @@
 import { EventEmitter, on } from 'node:events'
 
+type PushListener<T> = (...items: T[]) => void
+
 class EventArray<T> extends Array<T> {
-  emitter: EventEmitter
+  // Makes filter, map, slice etc. return plain arrays without an emitter of their own
+  static get [Symbol.species] () {
+    return Array
+  }
 
-  constructor (...args: T[]) {
-    super(...args)
-    this.emitter = new EventEmitter()
+  #emitter = new EventEmitter()
+
+  constructor (...items: T[]) {
+    // Array treats a single number as a length, so the items are not passed to super()
+    super()
+    super.push(...items)
+  }
+
+  [Symbol.asyncIterator] (): AsyncIterableIterator<T[]> {
+    return on(this.#emitter, 'push')
+  }
+
+  push (...items: T[]): number {
+    const length = super.push(...items)
+    this.#emitter.emit('push', ...items)
+    return length
+  }
+
+  on (eventName: 'push', listener: PushListener<T>): this {
+    this.#emitter.on(eventName, listener)
     return this
   }
 
-  [Symbol.asyncIterator] (): AsyncIterableIterator<any> {
-    return on(this.emitter, 'push')
-  }
-
-  push (...args: T[]): number {
-    const returnValue = super.push(...args)
-    this.emit('push', ...args)
-    return returnValue
-  }
-
-  // Exposed EventEmitter methods
-  emit (eventName: string | symbol, ...args: T[]): boolean {
-    return this.emitter.emit(eventName, ...args)
-  }
-
-  eventNames (): (string | symbol)[] {
-    return this.emitter.eventNames()
-  }
-
-  getMaxListeners () {
-    return this.emitter.getMaxListeners()
-  }
-
-  listenerCount (eventName: string | symbol) {
-    return this.emitter.listenerCount(eventName)
-  }
-
-  listeners (eventName: string | symbol) {
-    return this.emitter.listeners(eventName)
-  }
-
-  off (eventName: string | symbol, listener: (...args: any[]) => void): this {
-    this.emitter.off(eventName, listener)
+  once (eventName: 'push', listener: PushListener<T>): this {
+    this.#emitter.once(eventName, listener)
     return this
   }
 
-  on (eventName: string | symbol, listener: (...args: any[]) => void): this {
-    this.emitter.on(eventName, listener)
+  off (eventName: 'push', listener: PushListener<T>): this {
+    this.#emitter.off(eventName, listener)
     return this
   }
 
-  once (eventName: string | symbol, listener: (...args: any[]) => void) {
-    this.emitter.once(eventName, listener)
+  // events.once() calls removeListener, not off
+  removeListener (eventName: 'push', listener: PushListener<T>): this {
+    return this.off(eventName, listener)
+  }
+
+  removeAllListeners (): this {
+    this.#emitter.removeAllListeners()
     return this
-  }
-
-  prependListener (eventName: string | symbol, listener: (...args: any[]) => void): this {
-    this.emitter.prependListener(eventName, listener)
-    return this
-  }
-
-  prependOnceListener (eventName: string | symbol, listener: (...args: any[]) => void): this {
-    this.emitter.prependOnceListener(eventName, listener)
-    return this
-  }
-
-  removeAllListeners (...eventNames: (string | symbol)[]): this {
-    this.emitter.removeAllListeners(...eventNames)
-    return this
-  }
-
-  removeListener (eventName: string | symbol, listener: (...args: any[]) => void): this {
-    this.emitter.removeListener(eventName, listener)
-    return this
-  }
-
-  setMaxListeners (n: number): this {
-    this.emitter.setMaxListeners(n)
-    return this
-  }
-
-  rawListeners (eventName: string | symbol) {
-    return this.emitter.rawListeners(eventName)
-  }
-
-  // Override Array methods
-  flatMap<U, This = undefined> (callbackFn: (this: This, value: T, index: number, array: T[]) => U | ReadonlyArray<U>, thisArg?: This): U[] {
-    return Array.from(this).flatMap<U, This>(callbackFn, thisArg)
-  }
-
-  map<U> (callbackFn: (value: T, index: number, array: T[]) => U, thisArg?: any): U[] {
-    return Array.from(this).map(callbackFn, thisArg)
   }
 }
 
-export = EventArray
+// The 'module.exports' name makes require('event-array') return the class itself
+export { EventArray as default, EventArray as 'module.exports' }
