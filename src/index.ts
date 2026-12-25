@@ -1,4 +1,4 @@
-import { EventEmitter, on } from 'events'
+import { EventEmitter, on } from 'node:events'
 
 class EventArray<T> extends Array<T> {
   emitter: EventEmitter
@@ -9,7 +9,7 @@ class EventArray<T> extends Array<T> {
     return this
   }
 
-  [Symbol.asyncIterator] () {
+  [Symbol.asyncIterator] (): AsyncIterableIterator<any> {
     return on(this.emitter, 'push')
   }
 
