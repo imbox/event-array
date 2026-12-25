@@ -25,6 +25,13 @@ describe('EventArray', function () {
     assert.deepEqual(ea.flatMap(x => [x + 'a']), ['1a', '2a', '3a'])
   })
 
+  it('map and flatMap pass thisArg to the callback', function () {
+    const ea = new EventArray('1', '2')
+    const thisArg = { suffix: 'a' }
+    assert.deepEqual(ea.map(function (this: typeof thisArg, x) { return x + this.suffix }, thisArg), ['1a', '2a'])
+    assert.deepEqual(ea.flatMap(function (this: typeof thisArg, x) { return [x + this.suffix] }, thisArg), ['1a', '2a'])
+  })
+
   it('async iterable', async function () {
     const ea = new EventArray<number>()
 

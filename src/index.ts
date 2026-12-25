@@ -85,12 +85,12 @@ class EventArray<T> extends Array<T> {
   }
 
   // Override Array methods
-  flatMap<U, This = undefined> (callbackFn: (this: This, value: T, index: number, array: T[]) => U | ReadonlyArray<U>): U[] {
-    return Array.from(this).flatMap<U, This>(callbackFn)
+  flatMap<U, This = undefined> (callbackFn: (this: This, value: T, index: number, array: T[]) => U | ReadonlyArray<U>, thisArg?: This): U[] {
+    return Array.from(this).flatMap<U, This>(callbackFn, thisArg)
   }
 
   map<U> (callbackFn: (value: T, index: number, array: T[]) => U, thisArg?: any): U[] {
-    return Array.from(this).map(callbackFn)
+    return Array.from(this).map(callbackFn, thisArg)
   }
 }
 
